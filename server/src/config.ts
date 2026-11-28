@@ -3,6 +3,17 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
+const requiredEnvironmentVariables = ['MONGODB_URI', 'FIREBASE_PROJECT_ID'] as const;
+const missingEnvironmentVariables = requiredEnvironmentVariables.filter(
+  (name) => !process.env[name]?.trim()
+);
+
+if (missingEnvironmentVariables.length > 0) {
+  throw new Error(
+    `Missing required environment variables: ${missingEnvironmentVariables.join(', ')}`
+  );
+}
+
 function env(name: string, fallback?: string): string {
   const value = process.env[name];
   if (value === undefined || value === '') {

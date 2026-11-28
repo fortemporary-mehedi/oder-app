@@ -246,6 +246,19 @@ The E2E script creates temporary Firebase email/password users, starts the built
 7. Put HTTPS in front of the app. Firebase sign-in and bearer tokens should not travel over plain HTTP in production.
 8. If serving the frontend separately, set `SERVE_WEB=false`, configure `CORS_ORIGINS`, and build the web app with the correct `VITE_API_BASE_URL`.
 
+### Render environment variables
+
+For the `oder-app-server` Render service, set environment variables in the Render dashboard under **Environment**; do not commit production values to `.env` files. At minimum, configure both required server variables before deploying:
+
+| Key | Value |
+| --- | --- |
+| `MONGODB_URI` | MongoDB connection string for the production database |
+| `FIREBASE_PROJECT_ID` | Firebase project ID used by the web app |
+
+Also set `NODE_ENV=production`. Render supplies `PORT`; the server defaults to `4000` if it is not set. `MONGODB_DB` defaults to `order_manager`. Set `BOOTSTRAP_ADMIN_UID` to the owner's Firebase Auth UID if that account should be promoted to the initial administrator. `FIREBASE_SERVICE_ACCOUNT_JSON` and `FIREBASE_SERVICE_ACCOUNT_PATH` are optional.
+
+The server validates the required variables at startup and reports all missing keys in one error. For MongoDB Atlas, allow the Render service's outbound IP addresses in Atlas Network Access where available; avoid `0.0.0.0/0` for a production database.
+
 ## Project Layout
 
 ```text
